@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraWeather</title>
+
+  <!-- Our stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Google Font: Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide icon library (used for all small icons) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+  <!-- =====================================================
+       BACKGROUND — three soft glowing circles behind everything
+       ===================================================== -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- =====================================================
+       MAIN APP CONTAINER — everything sits inside this
+       ===================================================== -->
+  <div class="app-wrapper">
+
+    <!-- ----- HEADER: logo + dark/light toggle ----- -->
+    <header class="app-header">
+      <div class="logo">
+        <i data-lucide="cloud-sun" class="logo-icon"></i>
+        <span>AuraWeather</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <i data-lucide="sun" id="themeIcon"></i>
+      </button>
+    </header>
+
+    <!-- ----- SEARCH SECTION: title + search bar + history ----- -->
+    <section class="search-section">
+
+      <h1 class="hero-title">Feel the <span class="gradient-text">Sky</span></h1>
+      <p class="hero-subtitle">Real-time weather for every corner of the world</p>
+
+      <!-- Search bar -->
+      <div class="search-wrapper">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="cityInput" placeholder="Search any city..." autocomplete="off" />
+          <button class="search-btn" id="searchBtn">
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent searches (hidden until at least 1 search is made) -->
+      <div class="history-section" id="historySection">
+        <div class="history-header">
+          <span class="history-label">
+            <i data-lucide="clock" style="width:14px;height:14px;"></i>
+            Recent
+          </span>
+          <button class="clear-btn" id="clearBtn">
+            <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+            Clear
+          </button>
+        </div>
+        <!-- City chips are added here by JavaScript -->
+        <div class="history-chips" id="historyChips"></div>
+      </div>
+
+    </section>
+
+    <!-- ----- LOADING SPINNER (shown while fetching data) ----- -->
+    <div class="loading-container" id="loadingContainer">
+      <div class="spinner">
+        <div class="spinner-ring"></div>
+        <i data-lucide="cloud" class="spinner-icon"></i>
+      </div>
+      <p class="loading-text">Fetching weather data...</p>
+    </div>
+
+    <!-- ----- ERROR CARD (shown when city is not found) ----- -->
+    <div class="error-card" id="errorCard">
+      <i data-lucide="map-pin-off" class="error-icon"></i>
+      <h3>City Not Found</h3>
+      <p id="errorMsg">Please check the city name and try again.</p>
+    </div>
+
+    <!-- =====================================================
+         WEATHER RESULTS — hidden until data is loaded
+         ===================================================== -->
+    <section class="weather-section" id="weatherSection">
+
+      <!-- Main big card: city name, temperature, icon -->
+      <div class="main-card glass-card">
+        <div class="main-card-left">
+
+          <!-- City + country -->
+          <div class="location-row">
+            <i data-lucide="map-pin" class="pin-icon"></i>
+            <h2 class="city-name" id="cityName">—</h2>
+            <span class="country-badge" id="countryBadge"></span>
+          </div>
+
+          <!-- Weather description e.g. "clear sky" -->
+          <div class="condition-row">
+            <span class="condition-text" id="conditionText">—</span>
+          </div>
+
+          <!-- Big temperature number -->
+          <div class="temp-display">
+            <span class="temp-value" id="tempValue">—</span>
+            <span class="temp-unit">°C</span>
+          </div>
+
+          <!-- Feels like + date -->
+          <p class="feels-like">
+            <i data-lucide="thermometer" style="width:14px;height:14px;"></i>
+            Feels like <span id="feelsLike">—</span>°C
+          </p>
+          <p class="date-time" id="dateTime"></p>
+
+        </div>
+        <div class="main-card-right">
+          <!-- Weather icon image (e.g. sun, cloud, rain) -->
+          <div class="weather-icon-wrap">
+            <img id="weatherIcon" src="" alt="weather icon" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid of 6 smaller stat cards -->
+      <div class="stats-grid">
+
+        <!-- Card 1: Humidity -->
+        <div class="stat-card glass-card">
+          <div class="stat-icon-wrap humidity-color">
+            <i data-lucide="droplets"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Humidity</span>
+            <span class="stat-value" id="humidityVal">—</span>
+            <span class="stat-unit">%</span>
+          </div>
+          <!-- Progress bar that fills based on humidity % -->
+          <div class="stat-bar-wrap">
+            <div class="stat-bar">
+              <div class="stat-bar-fill humidity-fill" id="humidityBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Wind Speed -->
+        <div class="stat-card glass-card">
+          <div class="stat-icon-wrap wind-color">
+            <i data-lucide="wind"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Wind Speed</span>
+            <span class="stat-value" id="windVal">—</span>
+            <span class="stat-unit">km/h</span>
+          </div>
+          <!-- Small compass that rotates to show wind direction -->
+          <div class="wind-compass">
+            <div class="compass-needle" id="compassNeedle"></div>
+          </div>
+        </div>
+
+        <!-- Card 3: Air Quality Index -->
+        <div class="stat-card glass-card">
+          <div class="stat-icon-wrap aqi-color">
+            <i data-lucide="leaf"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Air Quality</span>
+            <span class="stat-value" id="aqiVal">—</span>
+            <span class="aqi-badge" id="aqiBadge">—</span>
+          </div>
+          <!-- 5 dots that light up based on AQI level -->
+          <div class="aqi-dots" id="aqiDots">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <!-- Card 4: Visibility -->
+        <div class="stat-card glass-card">
+          <div class="stat-icon-wrap vis-color">
+            <i data-lucide="eye"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Visibility</span>
+            <span class="stat-value" id="visVal">—</span>
+            <span class="stat-unit">km</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Pressure -->
+        <div class="stat-card glass-card">
+          <div class="stat-icon-wrap press-color">
+            <i data-lucide="gauge"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Pressure</span>
+            <span class="stat-value" id="pressVal">—</span>
+            <span class="stat-unit">hPa</span>
+          </div>
+        </div>
+
+        <!-- Card 6: Sunrise & Sunset (wide, spans full row) -->
+        <div class="stat-card glass-card wide-card">
+          <div class="sun-row">
+
+            <!-- Sunrise side -->
+            <div class="sun-item">
+              <div class="stat-icon-wrap sunrise-color">
+                <i data-lucide="sunrise"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Sunrise</span>
+                <span class="stat-value" id="sunriseVal">—</span>
+              </div>
+            </div>
+
+            <!-- Decorative arc in the middle -->
+            <div class="sun-arc">
+              <svg viewBox="0 0 100 50" class="arc-svg">
+                <defs>
+                  <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FFC8A7" />
+                    <stop offset="100%" stop-color="#C9ECE7" />
+                  </linearGradient>
+                </defs>
+                <path d="M5,50 Q50,-10 95,50" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-dasharray="4 3" />
+              </svg>
+              <div class="sun-dot" id="sunDot"></div>
+            </div>
+
+            <!-- Sunset side -->
+            <div class="sun-item">
+              <div class="stat-icon-wrap sunset-color">
+                <i data-lucide="sunset"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Sunset</span>
+                <span class="stat-value" id="sunsetVal">—</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      <!-- end .stats-grid -->
+
+    </section>
+    <!-- end #weatherSection -->
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      Powered by <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a> · AuraWeather © 2025
+    </footer>
+
+  </div>
+  <!-- end .app-wrapper -->
+
+  <!-- Our JavaScript file (loaded last so HTML is ready) -->
+  <script src="script.js"></script>
+
+</body>
+</html>
